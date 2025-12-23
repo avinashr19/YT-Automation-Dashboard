@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Manual Actions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- SAME NAVBAR -->
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="max-w-4xl mx-auto p-6">
+    <h1 class="text-3xl font-bold mb-6 text-gray-800">
+        Manual Actions
+    </h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Trigger Scheduler -->
+        <div class="bg-white rounded-xl shadow p-6">
+            <h2 class="font-semibold mb-4">Scheduler</h2>
+
+            <form method="post" action="/admin/actions/run-now">
+                <button onclick="postAction('/admin/actions/trigger-upload')"
+                        class="px-4 py-2 bg-indigo-600 text-white rounded-lg">
+                    ▶ Trigger Scheduler manually
+                </button>
+            </form>
+        </div>
+
+        <!-- Clear Failed Jobs -->
+        <div class="bg-white rounded-xl shadow p-6">
+            <h2 class="font-semibold mb-4">Maintenance</h2>
+
+            <form method="post" action="/admin/actions/cleanup">
+                <button onclick="postAction('/admin/actions/cleanup')"
+                        class="px-4 py-2 bg-indigo-600 text-white rounded-lg">
+                    🧹 Clear Failed Jobs
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+
+<script>
+    function postAction(url) {
+        fetch(url, { method: 'POST' })
+            .then(r => r.text())
+            .then(alert)
+            .catch(() => alert("Action failed"));
+    }
+</script>
+</html>

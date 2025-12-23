@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>YouTube Upload Dashboard</title>
+
+    <!-- Tailwind CSS (WORKING CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta http-equiv="refresh" content="30">
+</head>
+
+<body class="bg-gray-100 font-sans">
+
+<!-- TOP NAVBAR -->
+<div th:replace="fragments/navbar :: navbar"></div>
+
+
+<div class="container mx-auto p-6">
+
+    <!-- Title -->
+    <h1 class="text-4xl font-bold mb-10 text-gray-800 text-center">
+        YouTube Upload Dashboard
+    </h1>
+
+    <!-- METRICS -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+        <div class="text-white shadow-lg rounded-xl p-6 text-center"
+             style="background: linear-gradient(135deg, #6366f1, #3b82f6);">
+            <p class="text-sm">Total Uploads</p>
+            <p class="text-4xl font-bold mt-2" th:text="${metrics.totalUploads}">0</p>
+        </div>
+
+        <div class="text-white shadow-lg rounded-xl p-6 text-center"
+             style="background: linear-gradient(135deg, #10b981, #22c55e);">
+            <p class="text-sm">Success</p>
+            <p class="text-4xl font-bold mt-2" th:text="${metrics.successCount}">0</p>
+        </div>
+
+        <div class="text-white shadow-lg rounded-xl p-6 text-center"
+             style="background: linear-gradient(135deg, #ef4444, #f43f5e);">
+            <p class="text-sm">Failed</p>
+            <p class="text-4xl font-bold mt-2" th:text="${metrics.failedCount}">0</p>
+        </div>
+
+        <div class="text-white shadow-lg rounded-xl p-6 text-center"
+             style="background: linear-gradient(135deg, #facc15, #f59e0b);">
+            <p class="text-sm">No Content</p>
+            <p class="text-4xl font-bold mt-2" th:text="${metrics.noContentCount}">0</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <!-- Scheduler Status -->
+        <div class="bg-white shadow-xl rounded-xl p-6 flex flex-col justify-between h-72">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4 text-center">Scheduler Status</h2>
+            <div class="flex flex-col justify-center items-center h-full">
+            <span th:if="${scheduler.status == 'RUNNING'}"
+                  class="px-5 py-2 rounded-full bg-blue-100 text-blue-800 font-semibold">
+                RUNNING
+            </span>
+                <span th:if="${scheduler.status == 'IDLE'}"
+                      class="px-5 py-2 rounded-full bg-green-100 text-green-800 font-semibold">
+                IDLE
+            </span>
+                <span th:if="${scheduler.status == 'FAILED'}"
+                      class="px-5 py-2 rounded-full bg-red-100 text-red-800 font-semibold">
+                FAILED
+            </span>
+
+                <div class="grid grid-cols-2 gap-4 mt-4 text-sm text-gray-700 w-full">
+                    <div>
+                        <p class="font-semibold">Last Start</p>
+                        <p th:text="${scheduler.lastRunStart}">-</p>
+                    </div>
+                    <div>
+                        <p class="font-semibold">Last End</p>
+                        <p th:text="${scheduler.lastRunEnd}">-</p>
+                    </div>
+                    <div>
+                        <p class="font-semibold">Last Result</p>
+                        <p th:text="${scheduler.lastRunStatus}">-</p>
+                    </div>
+                    <div>
+                        <p class="font-semibold">Next Run</p>
+                        <p th:text="${scheduler.nextRunTime}">-</p>
+                    </div>
+                </div>
+
+                <div th:if="${scheduler.lastError != null}" class="mt-4 text-sm text-red-600 text-center">
+                    ⚠️ <span th:text="${scheduler.lastError}"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pie Chart -->
+        <div class="bg-white shadow-xl rounded-xl p-6 h-72 flex flex-col justify-center">
+            <h2 class="text-lg font-semibold mb-4 text-center">Upload Status Distribution</h2>
+            <canvas id="statusPieChart" class="w-full h-full"></canvas>
+        </div>
+
+        <!-- Bar Chart -->
+        <div class="bg-white shadow-xl rounded-xl p-6 h-72 flex flex-col justify-center">
+            <h2 class="text-lg font-semibold mb-4 text-center">Uploads Per Day (Last 7 Days)</h2>
+            <canvas id="dailyBarChart" class="w-full h-full"></canvas>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+
+        <div class="bg-white rounded-xl shadow p-4 lg:col-span-1 h-full">
+
+            <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                🎬 Next Upload (FIFO)
+            </h3>
+
+            <div th:if="${nextVideo != null}">
+                <p class="font-medium text-gray-800 truncate"
+                   th:text="${nextVideo.name}">
+                </p>
+
+                <p class="text-xs text-gray-500 mt-2">
+                    Size:
+                    <span th:text="${nextVideo.size / 1024 / 1024}"></span> MB
+                </p>
+
+                <p class="text-xs text-gray-500">
+                    Created:
+                    <span th:text="${nextVideo.createdTime}"></span>
+                </p>
+            </div>
+
+            <div th:if="${nextVideo == null}"
+                 class="text-sm text-gray-400">
+                No pending uploads
+            </div>
+
+        </div>
+
+        <div class="bg-white rounded-xl shadow p-4 lg:col-span-2 h-full">
+
+            <h3 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                ⏭ Next 5 Videos Ready to Upload
+            </h3>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm">
+                    <thead>
+                    <tr class="border-b text-gray-500">
+                        <th class="py-2 text-left w-8">#</th>
+                        <th class="py-2 text-left">File Name</th>
+                        <th class="py-2 text-left w-20">Size</th>
+                        <th class="py-2 text-left w-36">Created</th>
+                        <th class="py-2 text-left w-16">Mode</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="video, stat : ${nextFiveVideos}"
+                        class="border-b last:border-b-0 hover:bg-gray-50">
+
+                        <td class="py-2 text-gray-500"
+                            th:text="${stat.index + 1}">
+                        </td>
+
+                        <td class="py-2 font-medium text-gray-800 truncate"
+                            th:text="${video.name}">
+                        </td>
+
+                        <td class="py-2 text-gray-600">
+                            <span th:text="${video.size / 1024 / 1024}"></span> MB
+                        </td>
+
+                        <td class="py-2 text-gray-600"
+                            th:text="${video.createdTime}">
+                        </td>
+
+                        <td class="py-2 text-xs text-indigo-600 font-medium">
+                            FIFO
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:if="${#lists.isEmpty(nextFiveVideos)}"
+                 class="text-sm text-gray-400 mt-3">
+                No videos ready to upload
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- TABLE -->
+    <div class="bg-white shadow-xl rounded-xl overflow-x-auto">
+
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-semibold uppercase">ID</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold uppercase">File Name</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold uppercase">YouTube ID</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold uppercase">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold uppercase">Started</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold uppercase">Ended</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold uppercase">Error</th>
+            </tr>
+            </thead>
+
+            <tbody class="divide-y divide-gray-200">
+            <tr th:each="job : ${uploadsPage.content}"
+                class="hover:bg-gray-50 transition">
+
+                <td class="px-6 py-4 text-sm" th:text="${job.id}">1</td>
+                <td class="px-6 py-4 text-sm" th:text="${job.fileName}">video.mp4</td>
+                <td class="px-6 py-4 text-sm" th:text="${job.youtubeVideoId}">abc</td>
+
+                <td class="px-6 py-4">
+                    <span th:if="${job.status.name() == 'SUCCESS'}"
+                          class="px-3 py-1 rounded-full text-sm font-semibold bg-green-100 text-green-800">
+                        SUCCESS
+                    </span>
+                    <span th:if="${job.status.name() == 'FAILED'}"
+                          class="px-3 py-1 rounded-full text-sm font-semibold bg-red-100 text-red-800">
+                        FAILED
+                    </span>
+                    <span th:if="${job.status.name() == 'NO_CONTENT'}"
+                          class="px-3 py-1 rounded-full text-sm font-semibold bg-yellow-100 text-yellow-800">
+                        NO_CONTENT
+                    </span>
+                </td>
+
+                <td class="px-6 py-4 text-sm" th:text="${job.startedAt}">-</td>
+                <td class="px-6 py-4 text-sm" th:text="${job.endedAt}">-</td>
+                <td class="px-6 py-4 text-sm text-red-600" th:text="${job.errorMessage}">-</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <!-- PAGINATION -->
+        <div class="flex justify-center items-center gap-4 p-6">
+            <a th:if="${uploadsPage.hasPrevious()}"
+               th:href="@{/dashboard(page=${currentPage-1})}"
+               class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">
+                Previous
+            </a>
+
+            <span class="px-4 py-2 bg-indigo-100 rounded-lg font-semibold">
+                Page <span th:text="${currentPage + 1}">1</span> of
+                <span th:text="${uploadsPage.totalPages}">1</span>
+            </span>
+
+            <a th:if="${uploadsPage.hasNext()}"
+               th:href="@{/dashboard(page=${currentPage+1})}"
+               class="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">
+                Next
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- CHART SCRIPTS -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const statusData = [
+      /*[[${metrics.successCount}]]*/,
+      /*[[${metrics.failedCount}]]*/,
+      /*[[${metrics.noContentCount}]]*/
+    ];
+
+    new Chart(document.getElementById('statusPieChart'), {
+        type: 'pie',
+        data: {
+            labels: ['Success', 'Failed', 'No Content'],
+            datasets: [{
+                data: statusData,
+                backgroundColor: ['#22c55e', '#ef4444', '#facc15']
+            }]
+        }
+    });
+
+    const dailyLabels = /*[[${dailyLabels}]]*/;
+    const dailyCounts = /*[[${dailyCounts}]]*/;
+
+    new Chart(document.getElementById('dailyBarChart'), {
+        type: 'bar',
+        data: {
+            labels: dailyLabels,
+            datasets: [{
+                data: dailyCounts,
+                backgroundColor: '#6366f1'
+            }]
+        },
+        options: {
+            scales: { y: { beginAtZero: true } },
+            plugins: { legend: { display: false } }
+        }
+    });
+    /*]]>*/
+</script>
+
+</body>
+</html>

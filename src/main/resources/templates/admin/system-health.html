@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>System Health</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 font-sans">
+
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="max-w-5xl mx-auto p-6">
+
+    <h1 class="text-3xl font-bold text-gray-800 mb-8">
+        System Health
+    </h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- APP HEALTH -->
+        <div class="bg-white shadow-xl rounded-xl p-6">
+            <h3 class="text-lg font-semibold mb-4">Application</h3>
+
+            <div class="space-y-2 text-sm text-gray-700">
+                <div>🕒 Uptime: <b th:text="${health.uptime}"></b></div>
+                <div>🧠 Memory Used: <b th:text="${health.memoryUsed}"></b></div>
+                <div>💾 Disk Free: <b th:text="${health.diskFree}"></b> GB</div>
+                <div>⚙ JVM Version: <b th:text="${health.jvm}"></b></div>
+            </div>
+        </div>
+
+        <!-- STATUS -->
+        <div class="bg-white shadow-xl rounded-xl p-6 flex flex-col justify-center items-center">
+            <h3 class="text-lg font-semibold mb-4">Status</h3>
+            <span class="px-6 py-2 rounded-full bg-green-100 text-green-800 font-semibold">
+                RUNNING
+            </span>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>
