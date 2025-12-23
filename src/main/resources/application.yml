@@ -1,0 +1,94 @@
+spring:
+  application:
+    name: yt-upload
+
+  server:
+    port: 8080
+
+
+  # this is for github actions deployment
+  # main:
+  #   web-application-type: none
+
+  # this is for web deployment
+  main:
+    web-application-type: servlet
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/autopost
+    username:
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+logging:
+  file:
+    name: logs/uploader.log
+  level:
+    root: INFO
+
+youtube:
+  client:
+    id:
+    secret:
+  refresh:
+    token:
+
+drive:
+  content:
+    folder:
+  posted:
+    folder:
+
+app:
+  name: youtube-uploader
+
+video:
+  title: "English quotes of life #quotes #lifeslesson #englishquotes #motivation #lifelesssons #love #sad"
+  desc: |
+    how to Respect yourself #quotes #goals #facts
+
+    English quotes of life #quotes #lifeslesson #englishquotes #motivation #lifelesssons #love #sad
+
+    Hello friends,
+    You are Most Welcome to "Daily reminderr channel ...
+
+    Looking for motivation and inspiration?
+    Here are the most powerful English quotes about life, success, and positivity.
+    These motivational quotes will inspire you to stay strong, work hard, and never
+    give up. Share these quotes with your friends and spread positivity!
+    Subscribe for more daily English quotes on love, life, motivation, and success.
+    Don't forget to like, comment, and subscribe for more inspirational content.
+
+    This Is An Motivational and Inspirational Quotes Channel...
+    [My Channel is Mainly Focused on]
+    (Motivation ! Inspiration ! Attitude ! Success !) 
+    Thank you ❤ for visiting our channel. 
+
+    Like
+    Share with your friends 👥
+    Subscribe for more content
+
+    __________________
+
+    #PersonalGrowth, #SelfImprovement, #GrowthMindset, #LevelUp, #EvolveAndGrow, #BetterEveryDay, #MindsetShift, #BecomeYourBestSelf, #LifelongLearning, #UnlockYourPotential, #Motivation, #InspireOthers, #DailyMotivation, #MotivatedMindset, #PushYourLimits, #StayMotivated, #StrongerEveryday, #GrowthThroughChallenges, #RiseAbove, #SelfMade, #ManifestYourDreams, #DisciplineEqualsFreedom, #EntrepreneurLife, #NoExcuses, #psychology, #darkmanipulaton, #facts, #darkpsychology, #lifehacks, #motivationalshorts, #manipulation, #1m, #hope #usa
+
+    Books, books reels, book reading, books quotes, bookstagrams, more than you think recommendations, book lessons, books insights, books summary, mindset, order productivity, wisdom, inner peace, life lessons, self love, self improvement, self improvement books, self development, motivational reels, inspirational reels, personal development, success motivation, mindset motivation, positive thoughts, december, december quotes, Yoga full body stretching exercises for beginners, 360 virtual reality videos, stretching exercises after full body workout, 
+    3d virtual reality headset video, 
+    360 degree video roller coaster, good stretching exercises to improve flexibility, virtual reality videos for vr goggles, people playing virtual reality,
+    youtube virtual reality house channel, 
+    full stretching exercises for flexibility, best virtual reality videos
+  tags: "motivational reels, inspirational reels, personal development, success motivation, mindset motivation, positive thoughts"
+
+upload:
+  timezone: Asia/Kolkata
+  times:
+    - "08:30"
+    - "12:30"
+    - "17:54"
+    - "21:30"
+  jitter:
+    minMinutes: 0
+    maxMinutes: 0
